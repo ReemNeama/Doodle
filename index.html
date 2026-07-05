@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Doodle Focus League</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="topbar" aria-label="Game controls">
+        <div>
+          <p class="eyebrow">Doodle Focus League</p>
+          <h1>Draw, focus, vote, repeat.</h1>
+        </div>
+        <div class="stats">
+          <div>
+            <span id="levelLabel">Level 1</span>
+            <strong id="scoreLabel">0 pts</strong>
+          </div>
+          <div>
+            <span>Focus</span>
+            <strong id="timerLabel">02:00</strong>
+          </div>
+          <div>
+            <span>Streak</span>
+            <strong id="streakLabel">0</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="game-grid">
+        <aside class="side-panel" aria-label="Challenge setup">
+          <div class="field">
+            <label for="levelInput">Level</label>
+            <div class="stepper">
+              <button id="prevLevel" type="button" aria-label="Previous level">-</button>
+              <input id="levelInput" type="number" min="1" max="500" value="1" />
+              <button id="nextLevel" type="button" aria-label="Next level">+</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Difficulty</label>
+            <div class="segmented" role="group" aria-label="Difficulty">
+              <button class="active" data-difficulty="calm" type="button">Calm</button>
+              <button data-difficulty="tricky" type="button">Tricky</button>
+              <button data-difficulty="boss" type="button">Boss</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Game mode</label>
+            <div class="mode-list">
+              <button class="active" data-mode="trace" type="button">
+                <span>Trace Quest</span>
+                <small>Follow the glowing doodle</small>
+              </button>
+              <button data-mode="memory" type="button">
+                <span>Memory Blink</span>
+                <small>Watch it, then redraw</small>
+              </button>
+              <button data-mode="mirror" type="button">
+                <span>Mirror Move</span>
+                <small>Your line flips for a twist</small>
+              </button>
+              <button data-mode="free" type="button">
+                <span>Best Doodle</span>
+                <small>Create for the vote board</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="field compact">
+            <label for="focusLength">Focus round</label>
+            <input id="focusLength" type="range" min="30" max="300" step="30" value="120" />
+            <span id="focusLengthLabel">2 min</span>
+          </div>
+
+          <button id="startBtn" class="primary-action" type="button">Start challenge</button>
+          <button id="finishBtn" class="secondary-action" type="button">I'm done</button>
+          <button id="submitBtn" class="secondary-action" type="button">Submit to vote</button>
+        </aside>
+
+        <section class="play-area" aria-label="Drawing board">
+          <div class="challenge-card">
+            <div>
+              <p id="modeLabel">Trace Quest</p>
+              <h2 id="promptLabel">Follow the lazy comet loop.</h2>
+            </div>
+            <div class="badges">
+              <span id="targetLabel">Shape: loop</span>
+              <span id="ruleLabel">Stay near the guide</span>
+            </div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="guideCanvas" width="900" height="620" aria-hidden="true"></canvas>
+            <canvas id="drawCanvas" width="900" height="620" aria-label="Doodle drawing canvas"></canvas>
+            <div id="blinkOverlay" class="blink-overlay hidden">Remember it...</div>
+          </div>
+
+          <div class="tool-row" aria-label="Drawing tools">
+            <div class="swatches" role="group" aria-label="Brush color">
+              <button class="swatch active" data-color="#212121" style="--swatch: #212121" type="button" aria-label="Black"></button>
+              <button class="swatch" data-color="#f05a7e" style="--swatch: #f05a7e" type="button" aria-label="Pink"></button>
+              <button class="swatch" data-color="#1a9f8b" style="--swatch: #1a9f8b" type="button" aria-label="Teal"></button>
+              <button class="swatch" data-color="#f0a202" style="--swatch: #f0a202" type="button" aria-label="Gold"></button>
+              <button class="swatch" data-color="#4f6bed" style="--swatch: #4f6bed" type="button" aria-label="Blue"></button>
+            </div>
+            <label class="brush-control">
+              <span>Brush</span>
+              <input id="brushSize" type="range" min="3" max="24" value="8" />
+            </label>
+            <button id="undoBtn" type="button" title="Undo">Undo</button>
+            <button id="clearBtn" type="button" title="Clear drawing">Clear</button>
+            <button id="finishToolBtn" class="done-tool" type="button" title="Show result">Done</button>
+          </div>
+        </section>
+
+        <aside class="side-panel vote-panel" aria-label="Tournaments and voting">
+          <div class="tournament-header">
+            <div>
+              <p class="eyebrow">Tournament</p>
+              <h2 id="tournamentLabel">Follow-the-doodle cup</h2>
+            </div>
+            <button id="newTournament" type="button">New</button>
+          </div>
+          <div id="voteBoard" class="vote-board"></div>
+          <div class="notebook-header">
+            <p class="eyebrow">Notebook</p>
+            <button id="clearNotebook" type="button">Clear</button>
+          </div>
+          <div id="notebookBoard" class="notebook-board"></div>
+        </aside>
+      </section>
+    </main>
+
+    <dialog id="resultDialog" class="result-dialog">
+      <div class="result-layout">
+        <img id="resultImage" alt="Finished doodle result" />
+        <div>
+          <p class="eyebrow">Round result</p>
+          <h2 id="resultTitle">Nice doodle</h2>
+          <p id="resultText">Your doodle is saved in the notebook.</p>
+          <div class="result-stats">
+            <span id="resultScore">0 pts</span>
+            <span id="resultAccuracy">0% line · 0% done</span>
+            <span id="resultLevel">Level 1</span>
+          </div>
+          <div class="result-actions">
+            <button id="saveNotebookBtn" type="button">Save</button>
+            <button id="nextResultBtn" type="button">Next level</button>
+            <button id="closeResultBtn" type="button">Close</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <template id="voteTemplate">
+      <article class="vote-card">
+        <img alt="Submitted doodle" />
+        <div>
+          <strong></strong>
+          <span></span>
+        </div>
+        <button type="button">Vote</button>
+      </article>
+    </template>
+
+    <template id="notebookTemplate">
+      <article class="notebook-card">
+        <img alt="Saved doodle" />
+        <span></span>
+      </article>
+    </template>
+
+    <script src="game.js"></script>
+  </body>
+</html>
